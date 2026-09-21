@@ -18,6 +18,8 @@ public:
     std::string current;
     bool isPlaying; // NOVO: Controle de pausa da animação
 
+    int GetCurrentFrame() const { return currentFrame; }
+
 private:
     std::unordered_map<std::string, Animation> animations;
 

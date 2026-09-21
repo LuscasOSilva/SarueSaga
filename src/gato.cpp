@@ -19,24 +19,27 @@ const float AGGRO_RANGE = 500.0f;
 const float TILE_SIZE = 128.0f;
 
 Gato::Gato(GameObject& associated, float x, float y, TileMap* map)
-    : Component(associated), state(PATROL), hp(2), startX(x), isGrounded(false), isStunned(false), map(map) {
+    : Component(associated), state(PATROL), hp(2), isGrounded(false), isStunned(false), map(map) {
     
+    // 1. PRIMEIRO carregamos o sprite para que a associated.box tenha a largura e altura corretas
+    SpriteRenderer* sprite = new SpriteRenderer(associated, "img/gato_correndo.png", 5, 1);
+    sprite->SetScale(0.2f, 0.2f);
+    associated.AddComponent(sprite);
+    
+    // 2. AGORA definimos a posição!
+    // Subtraímos a altura do gato (box.h) e somamos o TILE_SIZE (128.0f)
+    // para garantir que os pés dele toquem exatamente o chão, sem afundar!
     associated.box.x = x;
-    associated.box.y = y;
+    associated.box.y = y + 128.0f - associated.box.h;
+    
+    startX = associated.box.x; // Guarda o X inicial já corrigido
     speed = {PATROL_SPEED, 0};
     
-    // CARREGA APENAS A IMAGEM DE CORRIDA (4 frames)
-    SpriteRenderer* sprite = new SpriteRenderer(associated, "img/gato_correndo.png", 4, 1);
-    sprite->SetScale(2.0f, 2.0f);
-    associated.AddComponent(sprite);
-
     Animator* animator = new Animator(associated);
-
-    animator->AddAnimation("running", Animation(0, 3, 0.1f));
+    animator->AddAnimation("running", Animation(0, 4, 0.1f));
     animator->AddAnimation("attack_jump", Animation(0, 5, 0.1f));
-
     associated.AddComponent(animator);
-
+    
     Collider* collider = new Collider(associated);
     associated.AddComponent(collider);
 }
@@ -136,12 +139,14 @@ void Gato::Update(float dt) {
                     speed.y = -JUMP_FORCE; 
                     isGrounded = false;
                     state = JUMP;
-
                     // TROCA PARA A IMAGEM DE ATAQUE (6 frames)
                     if (sprite) {
+                        float oldHeight = associated.box.h; // Guarda a altura antiga
                         sprite->Open("img/gato_atacando.png");
                         sprite->SetFrameCount(6, 1);
-                        sprite->SetScale(2.0f, 2.0f); // Força atualização do tamanho da box
+                        sprite->SetScale(2.25f, 2.25f);
+                        // Reajusta o Y para os pés ficarem no mesmo lugar
+                        associated.box.y += oldHeight - associated.box.h; 
                     }
                 }
             } 
@@ -173,18 +178,40 @@ void Gato::Update(float dt) {
             cooldownTimer.Update(dt);
             if (cooldownTimer.Get() > 1.0f) { 
                 state = CHASE; 
-
                 // DEVOLVE PARA A IMAGEM DE CORRIDA
                 if (sprite) {
+                    float oldHeight = associated.box.h; // Guarda a altura antiga
                     sprite->Open("img/gato_correndo.png");
-                    sprite->SetFrameCount(4, 1);
-                    sprite->SetScale(2.0f, 2.0f); // Força atualização do tamanho da box
+                    sprite->SetFrameCount(5, 1);
+                    sprite->SetScale(0.2f, 0.2f); 
+                    // Reajusta o Y para os pés ficarem no mesmo lugar
+                    associated.box.y += oldHeight - associated.box.h;
                 }
             }
         }
     }
 
-    if (collider != nullptr) collider->Update(dt);
+    if (collider != nullptr) {
+        if (state == JUMP || state == ATTACK) {
+            // Se estiver nos dois últimos frames do ataque (4 ou 5)
+            if (animator && animator->GetCurrentFrame() >= 4) {
+                // Reduz a hitbox e desloca ela para a frente
+                collider->SetScale({0.5f, 0.5f}); // Ajuste a escala conforme necessário
+                float directionOffset = (speed.x < 0) ? -35.0f : 35.0f; // Ajuste o deslocamento X
+                collider->SetOffset({directionOffset, 15.0f}); // Ajuste o deslocamento Y para alinhar
+            } else {
+                // Nos primeiros frames do salto, mantém o tamanho normal
+                collider->SetScale({1.0f, 1.0f});
+                collider->SetOffset({0.0f, 0.0f});
+            }
+        } else {
+            // Fora do ataque, colisor normal
+            collider->SetScale({1.0f, 1.0f});
+            collider->SetOffset({0.0f, 0.0f});
+        }
+        
+        collider->Update(dt);
+    }
 
     if (associated.box.x < Camera::pos.x - 500.0f) {
         associated.RequestDelete();
