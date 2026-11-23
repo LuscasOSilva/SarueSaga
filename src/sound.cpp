@@ -12,6 +12,9 @@ Sound::~Sound() {}
 
 void Sound::Play(int times) {
     if (chunk != nullptr) {
+        // Diminui o volume do efeito sonoro em 50%
+        Mix_VolumeChunk(chunk.get(), MIX_MAX_VOLUME / 2);
+        
         channel = Mix_PlayChannel(-1, chunk.get(), times - 1);
     }
 }

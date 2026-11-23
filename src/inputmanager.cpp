@@ -19,7 +19,6 @@ InputManager::~InputManager() {}
 
 void InputManager::Update() {
     SDL_Event event;
-    SDL_GetMouseState(&mouseX, &mouseY);
     quitRequested = false;
     updateCounter++;
 
@@ -48,6 +47,11 @@ void InputManager::Update() {
         else if (event.type == SDL_MOUSEBUTTONUP) {
             mouseState[event.button.button] = false;
             mouseUpdate[event.button.button] = updateCounter;
+        }
+
+        else if (event.type == SDL_MOUSEMOTION) {
+            mouseX = event.motion.x;
+            mouseY = event.motion.y;
         }
     }
 }

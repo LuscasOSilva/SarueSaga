@@ -17,6 +17,10 @@ void Music::Play(int times) {
         cerr << "Erro: Música não carregada!" << endl;
         return;
     }
+    
+    // Diminui o volume da música em 50%
+    Mix_VolumeMusic(MIX_MAX_VOLUME / 2);
+    
     Mix_PlayMusic(music.get(), times);
 }
 

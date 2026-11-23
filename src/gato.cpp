@@ -40,7 +40,7 @@ Gato::Gato(GameObject& associated, float x, float y, TileMap* map)
     animator->AddAnimation("attack_jump", Animation(0, 5, 0.1f));
     associated.AddComponent(animator);
     
-    Collider* collider = new Collider(associated);
+    Collider* collider = new Collider(associated, Vec2(0.6f, 0.7f), Vec2(0, 5.0f));
     associated.AddComponent(collider);
 }
 
@@ -157,7 +157,7 @@ void Gato::Update(float dt) {
 
             if (speed.y > -100.0f) { 
                 state = ATTACK;
-                if (collider) collider->SetScale({1.5f, 1.0f}); 
+                if (collider) collider->SetScale({0.8f, 0.7f}); 
             }
         }
         
@@ -169,7 +169,7 @@ void Gato::Update(float dt) {
                 speed.x = 0; 
                 cooldownTimer.Restart();
                 
-                if (collider) collider->SetScale({1.0f, 1.0f});
+                if (collider) collider->SetScale({0.6f, 0.7f});
             }
         }
         
@@ -196,18 +196,18 @@ void Gato::Update(float dt) {
             // Se estiver nos dois últimos frames do ataque (4 ou 5)
             if (animator && animator->GetCurrentFrame() >= 4) {
                 // Reduz a hitbox e desloca ela para a frente
-                collider->SetScale({0.5f, 0.5f}); // Ajuste a escala conforme necessário
+                collider->SetScale({0.4f, 0.4f}); // Ajuste a escala conforme necessário
                 float directionOffset = (speed.x < 0) ? -35.0f : 35.0f; // Ajuste o deslocamento X
                 collider->SetOffset({directionOffset, 15.0f}); // Ajuste o deslocamento Y para alinhar
             } else {
                 // Nos primeiros frames do salto, mantém o tamanho normal
-                collider->SetScale({1.0f, 1.0f});
-                collider->SetOffset({0.0f, 0.0f});
+                collider->SetScale({0.6f, 0.7f});
+                collider->SetOffset({0.0f, 5.0f});
             }
         } else {
             // Fora do ataque, colisor normal
-            collider->SetScale({1.0f, 1.0f});
-            collider->SetOffset({0.0f, 0.0f});
+            collider->SetScale({0.6f, 0.7f});
+            collider->SetOffset({0.0f, 5.0f});
         }
         
         collider->Update(dt);

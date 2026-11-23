@@ -63,7 +63,7 @@ Game::Game(string title, int width, int height) {
         SDL_WINDOWPOS_CENTERED, 
         width, 
         height, 
-        0
+        SDL_WINDOW_RESIZABLE
     );
     if (window == nullptr) {
         cerr << "Erro ao criar janela: " << SDL_GetError() << endl;
@@ -116,6 +116,7 @@ SDL_Renderer* Game::GetRenderer() {
 void Game::CalculateDeltaTime() {
     int currentTime = SDL_GetTicks();
     dt = (currentTime - frameStart) / 1000.0f;
+    if (dt > 0.1f) dt = 0.1f;
     frameStart = currentTime;
 }
 

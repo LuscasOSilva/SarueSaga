@@ -1,5 +1,6 @@
 #ifdef DEBUG
-#include <SDL2/SDL.h>
+#define INCLUDE_SDL
+#include "SDL_include.h"
 #include "camera.h"
 #include "game.h"
 #endif // DEBUG 

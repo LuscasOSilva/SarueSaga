@@ -13,7 +13,7 @@
 const float TILE_SIZE = 128.0f;
 
 Enemy::Enemy(GameObject& associated, float startX, float startY, TileMap* map) 
-    : Component(associated), startX(startX), startY(startY), hp(2), isStunned(false), map(map) {
+    : Component(associated), startX(startX), startY(startY), hp(1), isStunned(false), map(map) {
     
     associated.box.x = startX;
     associated.box.y = startY;
@@ -35,7 +35,7 @@ Enemy::Enemy(GameObject& associated, float startX, float startY, TileMap* map)
     
     associated.AddComponent(animator);
     
-    Collider* collider = new Collider(associated);
+    Collider* collider = new Collider(associated, Vec2(0.6f, 0.6f), Vec2(0, 5.0f));
     associated.AddComponent(collider);
 }
 
@@ -59,26 +59,6 @@ void Enemy::Update(float dt) {
     
     Animator* animator = associated.GetComponent<Animator>();
     SpriteRenderer* sprite = associated.GetComponent<SpriteRenderer>();
-
-    // VERIFICA SE O SARUÊ FINGIU DE MORTO
-    if (Character::player != nullptr) {
-        // Se Saruê deitou, o Pombo deve abortar (caso não tenha explodido ainda)
-        if (Character::player->IsPlayingDead() && state != EXPLODE && state != RETURNING) {
-            // Se ele já estava em DIVE (mergulhando), precisamos destrocar a imagem de volta para patrulha!
-            if (state == DIVE) {
-                if (sprite) {
-                    sprite->Open("img/pombo_patrulha.png");
-                    sprite->SetFrameCount(4, 1);
-                    sprite->SetScale(4.0f, 4.0f);
-                }
-            }
-            state = RETURNING;
-        } 
-        // Se o Saruê levantou e o pombo estava no ar voltando, volta a patrulhar imediatamente
-        else if (!Character::player->IsPlayingDead() && state == RETURNING) {
-            state = PATROL;
-        }
-    }
 
     if (state == PATROL) {
         if (animator) animator->SetAnimation("patrol");
@@ -142,8 +122,7 @@ void Enemy::Update(float dt) {
             }
         }
 
-        bool reachedTarget = distToTarget < 24.0f;
-        if (reachedTarget || hitGround) {
+        if (hitGround) {
             state = EXPLODE;
             explodeTimer.Restart();
             speed = Vec2(0, 0);
@@ -204,7 +183,13 @@ void Enemy::Update(float dt) {
 }
 
 void Enemy::Render() {}
-void Enemy::NotifyCollision(GameObject& other) {}
+void Enemy::NotifyCollision(GameObject& other) {
+    if (state == DIVE && other.GetComponent<Character>() != nullptr) {
+        state = EXPLODE;
+        explodeTimer.Restart();
+        speed = Vec2(0, 0);
+    }
+}
 
 void Enemy::Damage(int damage, Vec2 attackerPos) {
     if (!isStunned && state != EXPLODE) { 

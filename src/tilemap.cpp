@@ -92,37 +92,36 @@ void TileMap::RenderLayer(int layer) {
 
                 // --- INÍCIO DO BLOCO DE DEBUG ---
 #ifdef DEBUG
-                // Como o SDL_RenderDrawRect pinta os quadrados de depuração direto 
-                // na tela, AQUI NÓS PRECISAMOS subtrair a câmera manualmente.
-                SDL_Rect tileRect = {(int)(worldX - Camera::pos.x), 
-                                     (int)(worldY - Camera::pos.y), 
-                                     tileW, tileH};
-                
-                // Identifica se a camada atual é parede ou plataforma para separar as cores
+                // Identifica se a camada atual é de colisão para separar as cores e só desenhar nelas
                 bool isWall = (layerMap.find("PAREDE") != layerMap.end() && layerMap["PAREDE"] == layer);
                 bool isPlatform = (layerMap.find("PLATAFORMA") != layerMap.end() && layerMap["PLATAFORMA"] == layer) ||
                                   (layerMap.find("PLATAFORMA ARVORE") != layerMap.end() && layerMap["PLATAFORMA ARVORE"] == layer);
                 bool isWater = (layerMap.find("ÁGUA") != layerMap.end() && layerMap["ÁGUA"] == layer);
                 bool isClimbing = (layerMap.find("CANOS ESCALAR") != layerMap.end() && layerMap["CANOS ESCALAR"] == layer);
 
-                if (isWall) {
-                    // PAREDE = Vermelho
-                    SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 255, 0, 0, SDL_ALPHA_OPAQUE); 
-                } else if (isPlatform) {
-                    // PLATAFORMA (One-Way) = Verde
-                    SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 0, 255, 0, SDL_ALPHA_OPAQUE); 
-                } else if (isWater) {
-                    // ÁGUA = Azul
-                    SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 0, 0, 255, SDL_ALPHA_OPAQUE); 
-                } else if (isClimbing) {
-                    // ESCALADA = Amarelo
-                    SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 255, 255, 0, SDL_ALPHA_OPAQUE); 
-                } else {
-                    // Genérico = Branco
-                    SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 255, 255, 255, SDL_ALPHA_OPAQUE); 
-                }
+                if (isWall || isPlatform || isWater || isClimbing) {
+                    // Como o SDL_RenderDrawRect pinta os quadrados de depuração direto 
+                    // na tela, AQUI NÓS PRECISAMOS subtrair a câmera manualmente.
+                    SDL_Rect tileRect = {(int)(worldX - Camera::pos.x), 
+                                         (int)(worldY - Camera::pos.y), 
+                                         tileW, tileH};
 
-                SDL_RenderDrawRect(Game::GetInstance().GetRenderer(), &tileRect);
+                    if (isWall) {
+                        // PAREDE = Vermelho
+                        SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 255, 0, 0, SDL_ALPHA_OPAQUE); 
+                    } else if (isPlatform) {
+                        // PLATAFORMA (One-Way) = Verde
+                        SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 0, 255, 0, SDL_ALPHA_OPAQUE); 
+                    } else if (isWater) {
+                        // ÁGUA = Azul
+                        SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 0, 0, 255, SDL_ALPHA_OPAQUE); 
+                    } else if (isClimbing) {
+                        // ESCALADA = Amarelo
+                        SDL_SetRenderDrawColor(Game::GetInstance().GetRenderer(), 255, 255, 0, SDL_ALPHA_OPAQUE); 
+                    }
+                    
+                    SDL_RenderDrawRect(Game::GetInstance().GetRenderer(), &tileRect);
+                }
 #endif
                 // --- FIM DO BLOCO DE DEBUG ---
             }

@@ -60,8 +60,8 @@ Character::Character(GameObject& associated, std::string sprite, TileMap* map)
     associated.AddComponent(animator);
     animator->SetAnimation("idle");
     
-    // ENCAIXE DO PEZINHO: O colisor agora sobe 12 pixels, fazendo o desenho afundar 12 no chão!
-    Collider* collider = new Collider(associated, Vec2(1.0f, 1.0f), Vec2(0, -6.0f));
+    // ENCAIXE DO PEZINHO: Ajustamos a escala e offset para a hitbox ficar menor, dentro do corpo!
+    Collider* collider = new Collider(associated, Vec2(0.6f, 0.75f), Vec2(0, 5.0f));
     associated.AddComponent(collider);
 }
 
@@ -173,16 +173,18 @@ void Character::Update(float dt) {
             }
         }
         else if (cmd.type == Command::ATTACK) {
-            float passDirX = cmd.pos.x;
-            if (passDirX == 0) passDirX = isFacingLeft ? -1.0f : 1.0f;
+            if (!isAttacking) {
+                float passDirX = cmd.pos.x;
+                if (passDirX == 0) passDirX = isFacingLeft ? -1.0f : 1.0f;
 
-            isAttacking = true;
-            attackTimer.Restart();
+                isAttacking = true;
+                attackTimer.Restart();
 
-            GameObject* attackObj = new GameObject();
-            MeleeAttack* melee = new MeleeAttack(*attackObj, Game::GetInstance().GetCurrentState().GetObjectPtr(&associated), passDirX, cmd.pos.y);
-            attackObj->AddComponent(melee);
-            Game::GetInstance().GetCurrentState().AddObject(attackObj);
+                GameObject* attackObj = new GameObject();
+                MeleeAttack* melee = new MeleeAttack(*attackObj, Game::GetInstance().GetCurrentState().GetObjectPtr(&associated), passDirX, cmd.pos.y);
+                attackObj->AddComponent(melee);
+                Game::GetInstance().GetCurrentState().AddObject(attackObj);
+            }
         }
         else if (cmd.type == Command::DASH && !isPlayingDead) {
             if(!isDashing && dashCooldown.Get() > DASH_COOLDOWN_TIME){
