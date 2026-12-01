@@ -23,7 +23,7 @@ Gato::Gato(GameObject& associated, float x, float y, TileMap* map)
     
     // 1. PRIMEIRO carregamos o sprite para que a associated.box tenha a largura e altura corretas
     SpriteRenderer* sprite = new SpriteRenderer(associated, "img/gato_correndo.png", 5, 1);
-    sprite->SetScale(0.2f, 0.2f);
+    sprite->SetScale(2.25f, 2.25f);
     associated.AddComponent(sprite);
     
     // 2. AGORA definimos a posição!
@@ -183,7 +183,7 @@ void Gato::Update(float dt) {
                     float oldHeight = associated.box.h; // Guarda a altura antiga
                     sprite->Open("img/gato_correndo.png");
                     sprite->SetFrameCount(5, 1);
-                    sprite->SetScale(0.2f, 0.2f); 
+                    sprite->SetScale(2.25f, 2.25f); 
                     // Reajusta o Y para os pés ficarem no mesmo lugar
                     associated.box.y += oldHeight - associated.box.h;
                 }
