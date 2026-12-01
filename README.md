@@ -1,6 +1,19 @@
 # 🐾 Saruê Saga
 
 **Saruê Saga** é um jogo de plataforma 2D de ação e aventura desenvolvido inteiramente em **C++** utilizando a biblioteca **SDL2**. Sobreviva a pombos kamikazes, gatos implacáveis e escale obstáculos usando as habilidades únicas de um Saruê!
+---
+
+## 🛠️ Gerar executável para Windows
+
+O arquivo .exe já existe, mas caso esteja desatualizado rode, em um ambiente Linux, o codigo a seguir:
+
+```bash
+x86_64-w64-mingw32-g++ src/*.cpp -o SarueSaga.exe -I./include -I./windows_libs/include -L./windows_libs/lib -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_mixer -lSDL2_ttf -static-libgcc -static-libstdc++
+```
+
+Copie para uma pasta separada no Windows as pastas "audio", "font", "img", "map" com os arquivos .dll e o "sdl2-config". Coloque também o executavel gerado.
+
+Clique duas vezes no executável.
 
 ---
 
