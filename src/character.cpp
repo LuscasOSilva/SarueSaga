@@ -61,7 +61,7 @@ Character::Character(GameObject& associated, std::string sprite, TileMap* map)
     animator->SetAnimation("idle");
     
     // ENCAIXE DO PEZINHO: Ajustamos a escala e offset para a hitbox ficar menor, dentro do corpo!
-    Collider* collider = new Collider(associated, Vec2(0.6f, 0.75f), Vec2(0, 5.0f));
+    Collider* collider = new Collider(associated, Vec2(0.6f, 0.75f), Vec2(0, 7.0f));
     associated.AddComponent(collider);
 }
 

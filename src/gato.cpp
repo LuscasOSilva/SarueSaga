@@ -40,7 +40,7 @@ Gato::Gato(GameObject& associated, float x, float y, TileMap* map)
     animator->AddAnimation("attack_jump", Animation(0, 5, 0.1f));
     associated.AddComponent(animator);
     
-    Collider* collider = new Collider(associated, Vec2(0.6f, 0.7f), Vec2(0, 5.0f));
+    Collider* collider = new Collider(associated, Vec2(0.6f, 0.7f), Vec2(0, 9.0f));
     associated.AddComponent(collider);
 }
 
@@ -202,12 +202,12 @@ void Gato::Update(float dt) {
             } else {
                 // Nos primeiros frames do salto, mantém o tamanho normal
                 collider->SetScale({0.6f, 0.7f});
-                collider->SetOffset({0.0f, 5.0f});
+                collider->SetOffset({0.0f, 9.0f});
             }
         } else {
             // Fora do ataque, colisor normal
             collider->SetScale({0.6f, 0.7f});
-            collider->SetOffset({0.0f, 5.0f});
+            collider->SetOffset({0.0f, 9.0f});
         }
         
         collider->Update(dt);

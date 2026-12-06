@@ -93,11 +93,10 @@ void TileMap::RenderLayer(int layer) {
                 // --- INÍCIO DO BLOCO DE DEBUG ---
 #ifdef DEBUG
                 // Identifica se a camada atual é de colisão para separar as cores e só desenhar nelas
-                bool isWall = (layerMap.find("PAREDE") != layerMap.end() && layerMap["PAREDE"] == layer);
-                bool isPlatform = (layerMap.find("PLATAFORMA") != layerMap.end() && layerMap["PLATAFORMA"] == layer) ||
-                                  (layerMap.find("PLATAFORMA ARVORE") != layerMap.end() && layerMap["PLATAFORMA ARVORE"] == layer);
-                bool isWater = (layerMap.find("ÁGUA") != layerMap.end() && layerMap["ÁGUA"] == layer);
-                bool isClimbing = (layerMap.find("CANOS ESCALAR") != layerMap.end() && layerMap["CANOS ESCALAR"] == layer);
+                bool isWall = (layerMap.find("solido") != layerMap.end() && layerMap["solido"] == layer);
+                bool isPlatform = (layerMap.find("plataforma") != layerMap.end() && layerMap["plataforma"] == layer);
+                bool isWater = (layerMap.find("agua") != layerMap.end() && layerMap["agua"] == layer);
+                bool isClimbing = (layerMap.find("escalar") != layerMap.end() && layerMap["escalar"] == layer);
 
                 if (isWall || isPlatform || isWater || isClimbing) {
                     // Como o SDL_RenderDrawRect pinta os quadrados de depuração direto 
@@ -157,9 +156,9 @@ bool TileMap::IsWall(int gridX, int gridY) {
     // 2. Teto e fundo continuam livres
     if (gridY < 0 || gridY >= mapHeight) return false;
 
-    // 3. Procura apenas pela camada PAREDE
-    if (layerMap.find("PAREDE") != layerMap.end()) {
-        int z = layerMap["PAREDE"];
+    // 3. Procura apenas pela camada solida
+    if (layerMap.find("solido") != layerMap.end()) {
+        int z = layerMap["solido"];
         if (At(gridX, gridY, z) >= 0) {
             return true;
         }
@@ -171,12 +170,8 @@ bool TileMap::IsWall(int gridX, int gridY) {
 bool TileMap::IsOneWay(int gridX, int gridY) {
     if (gridX < 0 || gridX >= mapWidth || gridY < 0 || gridY >= mapHeight) return false;
 
-    if (layerMap.find("PLATAFORMA") != layerMap.end()) {
-        if (At(gridX, gridY, layerMap["PLATAFORMA"]) >= 0) return true;
-    }
-    
-    if (layerMap.find("PLATAFORMA ARVORE") != layerMap.end()) {
-        if (At(gridX, gridY, layerMap["PLATAFORMA ARVORE"]) >= 0) return true;
+    if (layerMap.find("plataforma") != layerMap.end()) {
+        if (At(gridX, gridY, layerMap["plataforma"]) >= 0) return true;
     }
     
     return false;
@@ -185,8 +180,8 @@ bool TileMap::IsOneWay(int gridX, int gridY) {
 bool TileMap::IsWater(int gridX, int gridY) {
     if (gridX < 0 || gridX >= mapWidth || gridY < 0 || gridY >= mapHeight) return false;
 
-    if (layerMap.find("ÁGUA") != layerMap.end()) {
-        int z = layerMap["ÁGUA"];
+    if (layerMap.find("agua") != layerMap.end()) {
+        int z = layerMap["agua"];
         if (At(gridX, gridY, z) >= 0) {
             return true;
         }
@@ -197,8 +192,8 @@ bool TileMap::IsWater(int gridX, int gridY) {
 bool TileMap::IsClimbing(int gridX, int gridY) {
     if (gridX < 0 || gridX >= mapWidth || gridY < 0 || gridY >= mapHeight) return false;
 
-    if (layerMap.find("CANOS ESCALAR") != layerMap.end()) {
-        int z = layerMap["CANOS ESCALAR"];
+    if (layerMap.find("escalar") != layerMap.end()) {
+        int z = layerMap["escalar"];
         if (At(gridX, gridY, z) >= 0) {
             return true;
         }
