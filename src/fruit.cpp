@@ -8,6 +8,7 @@ Fruit::Fruit(GameObject& associated, float x, float y) : Component(associated) {
 
     // Use uma imagem provisória "Fruit.png" ou qualquer outra que você tenha
     SpriteRenderer* sprite = new SpriteRenderer(associated, "img/Bullet.png");
+    sprite->SetScale(4.0f, 4.0f);
     associated.AddComponent(sprite);
 
     // O colisor para o Saruê poder encostar

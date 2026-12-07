@@ -54,12 +54,12 @@ StageState::StageState(int stageNumber, Vec2 playerSpawn)
         }
         // 2. BACKGROUNDS (Mesma lógica de parallax da Fase 2 — ajuste box.y e velocidades como preferir)
         GameObject* bg1 = new GameObject();
-        bg1->box.y = 120.0f;
+        bg1->box.y = 130.0f;
         bg1->AddComponent(new FundoInfinito(*bg1, "map/fase1/bg1fase1.png", 0.15f, scaleX, scaleY));
         AddObject(bg1);
 
         GameObject* bg2 = new GameObject();
-        bg2->box.y = 120.0f;
+        bg2->box.y = 130.0f;
         bg2->AddComponent(new FundoInfinito(*bg2, "map/fase1/bg2fase1.png", 0.25f, scaleX, scaleY));
         AddObject(bg2);
 
@@ -91,11 +91,52 @@ StageState::StageState(int stageNumber, Vec2 playerSpawn)
         AddObject(portalSaida);
 
         // 5. INIMIGOS E FRUTAS DA FASE 1 (Deixado livre para você posicionar depois)
-        /*
-        std::vector<std::pair<int, int>> posPombos = {};
-        std::vector<std::pair<int, int>> posGatos = {};
-        std::vector<std::pair<int, int>> posFrutas = {};
-        */
+        // COORDENADAS DOS INIMIGOS DA FASE 2
+        std::vector<std::pair<int, int>> posPombos = {
+            {19, 11}, {36, 11}, {44, 11}, {51, 10}, {62, 4}
+        };
+
+        std::vector<std::pair<int, int>> posGatos = {
+            {12, 14}, {27, 13}, {65, 6}
+        };
+
+        // FRUTAS DA FASE 2
+        std::vector<std::pair<int, int>> posFrutas = {
+            {21, 12}, {42, 12}, {52, 8}
+        };
+
+        // GERANDO OS POMBOS (Passando o tileMap)
+        for (auto& pos : posPombos) {
+            GameObject* pomboObj = new GameObject();
+            float spawnX = pos.first * tileSet->GetTileWidth();
+            float spawnY = pos.second * tileSet->GetTileHeight();
+
+            Enemy* pombo = new Enemy(*pomboObj, spawnX, spawnY, tileMap);
+            pomboObj->AddComponent(pombo);
+            AddObject(pomboObj);
+        }
+
+        // GERANDO OS GATOS (Passando o tileMap)
+        for (auto& pos : posGatos) {
+            GameObject* gatoObj = new GameObject();
+            float spawnX = pos.first * tileSet->GetTileWidth();
+            float spawnY = pos.second * tileSet->GetTileHeight();
+
+            Gato* gato = new Gato(*gatoObj, spawnX, spawnY, tileMap);
+            gatoObj->AddComponent(gato);
+            AddObject(gatoObj);
+        }
+
+        // GERANDO AS FRUTAS
+        for (auto& pos : posFrutas) {
+            GameObject* fruitObj = new GameObject();
+            float spawnX = pos.first * tileSet->GetTileWidth();
+            float spawnY = pos.second * tileSet->GetTileHeight();
+
+            Fruit* fruit = new Fruit(*fruitObj, spawnX, spawnY);
+            fruitObj->AddComponent(fruit);
+            AddObject(fruitObj);
+        }
 
     } else if (stageNumber == 2) {
         // ----------------- FASE 2 (MANTIDA EXATAMENTE COMO ESTAVA) -----------------
